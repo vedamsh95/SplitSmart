@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Plus, Users, Receipt, LayoutDashboard, Calculator as CalcIcon, Trash2, Edit2, Check, Grid, X, Save, RefreshCw, ArrowRight, Banknote, ArrowLeft, History, TrendingUp, TrendingDown, ArrowDown, FileText, PieChart, Download } from 'lucide-react';
+import { Plus, Users, Receipt, LayoutDashboard, Calculator as CalcIcon, Trash2, Edit2, Check, Grid, X, Save, RefreshCw, ArrowRight, Banknote, ArrowLeft, History, TrendingUp, TrendingDown, ArrowDown, FileText, PieChart, Download, ArrowUpDown, ArrowUp, ArrowDown as ArrowDownIcon } from 'lucide-react';
 import { AppData, Person, Group, Expense, View, Balance, SplitType, Payer } from './types';
 import { loadData, saveData, generateId } from './services/storage';
 import ExpenseForm from './components/ExpenseForm';
@@ -28,6 +28,10 @@ const App: React.FC = () => {
   const [groupNameValue, setGroupNameValue] = useState('');
   const [groupMembersValue, setGroupMembersValue] = useState<string[]>([]);
   const [showGroupModal, setShowGroupModal] = useState(false);
+
+  // Sort states
+  const [billsSortOrder, setBillsSortOrder] = useState<'newest' | 'oldest'>('newest');
+  const [historySortOrder, setHistorySortOrder] = useState<'newest' | 'oldest'>('newest');
 
   // Payer Install State
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -500,7 +504,27 @@ const App: React.FC = () => {
             {/* TAB CONTENT: HISTORY */}
             {activeDetailTab === 'history' && (
                 <div className="animate-in fade-in slide-in-from-bottom-2">
-                    <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3 px-1">All Expenses</h3>
+                    <div className="flex justify-between items-center mb-3 px-1">
+                        <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wider">All Expenses</h3>
+                        {myExpenses.length > 0 && (
+                            <button
+                                onClick={() => setHistorySortOrder(historySortOrder === 'newest' ? 'oldest' : 'newest')}
+                                className="flex items-center gap-1.5 px-2.5 py-1 bg-white rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition-all text-xs font-medium text-gray-700 hover:text-indigo-600 shadow-sm"
+                            >
+                                {historySortOrder === 'newest' ? (
+                                    <>
+                                        <ArrowDownIcon className="w-3 h-3" />
+                                        Newest
+                                    </>
+                                ) : (
+                                    <>
+                                        <ArrowUp className="w-3 h-3" />
+                                        Oldest
+                                    </>
+                                )}
+                            </button>
+                        )}
+                    </div>
                     {myExpenses.length === 0 ? (
                         <div className="text-center py-8 text-gray-400">No activity yet.</div>
                     ) : (
@@ -517,7 +541,11 @@ const App: React.FC = () => {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-50">
-                                        {myExpenses.map(e => (
+                                        {[...myExpenses].sort((a, b) => {
+                                            const dateA = new Date(a.date).getTime();
+                                            const dateB = new Date(b.date).getTime();
+                                            return historySortOrder === 'newest' ? dateB - dateA : dateA - dateB;
+                                        }).map(e => (
                                             <tr key={e.id} className="hover:bg-gray-50 transition-colors">
                                                 <td className="px-4 py-3">
                                                     <div className="font-bold text-gray-800">{e.description}</div>
@@ -937,16 +965,45 @@ const App: React.FC = () => {
     </div>
   );
 
-  const renderBills = () => (
-    <div className="space-y-4 pb-20 animate-in fade-in slide-in-from-bottom-4">
-      {data.expenses.length === 0 && (
-          <div className="text-center py-20 text-gray-400">
-              <Receipt className="w-16 h-16 mx-auto mb-4 opacity-20" />
-              <p>No bills yet. Add one!</p>
-          </div>
-      )}
+  const renderBills = () => {
+    const sortedExpenses = [...data.expenses].sort((a, b) => {
+      const dateA = new Date(a.createdAt).getTime();
+      const dateB = new Date(b.createdAt).getTime();
+      return billsSortOrder === 'newest' ? dateB - dateA : dateA - dateB;
+    });
 
-      {data.expenses.map(expense => {
+    return (
+      <div className="space-y-4 pb-20 animate-in fade-in slide-in-from-bottom-4">
+        {data.expenses.length > 0 && (
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-xs font-medium text-gray-500">{data.expenses.length} bills</span>
+            <button
+              onClick={() => setBillsSortOrder(billsSortOrder === 'newest' ? 'oldest' : 'newest')}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-white rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition-all text-xs font-medium text-gray-700 hover:text-indigo-600 shadow-sm"
+            >
+              {billsSortOrder === 'newest' ? (
+                <>
+                  <ArrowDownIcon className="w-3.5 h-3.5" />
+                  Newest First
+                </>
+              ) : (
+                <>
+                  <ArrowUp className="w-3.5 h-3.5" />
+                  Oldest First
+                </>
+              )}
+            </button>
+          </div>
+        )}
+
+        {data.expenses.length === 0 && (
+            <div className="text-center py-20 text-gray-400">
+                <Receipt className="w-16 h-16 mx-auto mb-4 opacity-20" />
+                <p>No bills yet. Add one!</p>
+            </div>
+        )}
+
+        {sortedExpenses.map(expense => {
         const payers = expense.payers || (expense.payerId ? [{personId: expense.payerId, amount: expense.amount}] : []);
         
         let payerText = 'Unknown';
@@ -991,8 +1048,9 @@ const App: React.FC = () => {
           </div>
         );
       })}
-    </div>
-  );
+      </div>
+    );
+  };
 
   return (
     <div className="relative h-full bg-gray-50 flex flex-col max-w-md mx-auto shadow-2xl overflow-hidden">
