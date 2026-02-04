@@ -967,8 +967,8 @@ const App: React.FC = () => {
 
   const renderBills = () => {
     const sortedExpenses = [...data.expenses].sort((a, b) => {
-      const dateA = new Date(a.createdAt).getTime();
-      const dateB = new Date(b.createdAt).getTime();
+      const dateA = new Date(a.date).getTime();
+      const dateB = new Date(b.date).getTime();
       return billsSortOrder === 'newest' ? dateB - dateA : dateA - dateB;
     });
 
@@ -1019,8 +1019,11 @@ const App: React.FC = () => {
               <div className="font-bold text-gray-800">{expense.description}</div>
               <div className="text-xs text-gray-500 mt-1">
                 Paid by <span className="font-medium text-indigo-600">{payerText}</span>
+              </div>
+              <div className="text-[10px] text-gray-400 mt-0.5">
+                <span className="font-medium text-gray-600">Expense Date:</span> {new Date(expense.date).toLocaleDateString()}
                 {' • '}
-                {new Date(expense.createdAt).toLocaleDateString()}
+                <span className="opacity-70">Added: {new Date(expense.createdAt).toLocaleDateString()}</span>
               </div>
             </div>
             <div className="flex items-center gap-4">
