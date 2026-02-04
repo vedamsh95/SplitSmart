@@ -1,0 +1,5 @@
+{
+  "name": "SplitSmart AI",
+  "description": "An intelligent, mobile-first bill splitter and calculator with AI-powered natural language entry and robust local storage for tracking hundreds of expenses.",
+  "requestFramePermissions": []
+}
