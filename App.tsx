@@ -3,7 +3,6 @@ import { Plus, Users, Receipt, LayoutDashboard, Calculator as CalcIcon, Trash2, 
 import { AppData, Person, Group, Expense, View, Balance, SplitType, Payer } from './types';
 import { loadData, saveData, generateId } from './services/storage';
 import ExpenseForm from './components/ExpenseForm';
-import AISplitter from './components/AISplitter';
 import Calculator, { BatchItem } from './components/Calculator';
 import BalanceChart from './components/BalanceChart';
 
@@ -940,14 +939,6 @@ const App: React.FC = () => {
 
   const renderBills = () => (
     <div className="space-y-4 pb-20 animate-in fade-in slide-in-from-bottom-4">
-      <AISplitter 
-        people={data.people} 
-        onResult={(result) => {
-            setAiDraftData(result);
-            setCurrentView('add');
-        }} 
-      />
-      
       {data.expenses.length === 0 && (
           <div className="text-center py-20 text-gray-400">
               <Receipt className="w-16 h-16 mx-auto mb-4 opacity-20" />
